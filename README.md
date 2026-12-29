@@ -23,7 +23,17 @@ python3 -m venv .venv
 cp .env.example .env        # já aponta para o Zabbix do compose
 ```
 
-Confira que tudo conversa (cria objetos `smoke-*`, testa e apaga):
+### Primeira consulta em modo de leitura
+
+Defina `ZABBIX_READ_ONLY=true` no `.env` antes de iniciar o servidor. O padrão do projeto é `false`. Para esta demonstração, use o Zabbix local com uma credencial limitada a consultas.
+
+1. Conecte o cliente conforme a próxima seção. Reinicie o processo se ele já estava aberto.
+2. Peça “Liste os problemas ativos por severidade” e confira se o cliente escolhe `list_problems`. Compare a resposta com a tela de problemas do Zabbix. Uma lista vazia é possível em um laboratório novo.
+3. Somente no laboratório descartável, solicite a criação do grupo `demo-leitura` com `create_host_group`. O resultado esperado é a recusa da escrita. Confirme que o grupo não apareceu no Zabbix. Se o cliente bloquear a chamada antes do envio, isso testa apenas o cliente.
+
+### Teste de escrita opcional
+
+Em uma instância local descartável com permissão de escrita, defina `ZABBIX_READ_ONLY=false` para o teste abaixo. Ele cria objetos `smoke-*`, valida as operações e remove os objetos ao final. Restaure o modo de leitura e reinicie o servidor depois do teste.
 
 ```bash
 .venv/bin/python scripts/smoke_test.py
